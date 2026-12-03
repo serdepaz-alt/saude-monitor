@@ -9,7 +9,10 @@ export default async (req: Request) => {
     .from('patients')
     .select('full_name, birth_date, patient_pseudonym(pseudo_id)')
     .order('full_name');
-  if (error) return json({ error: 'Falha ao listar' }, 500);
+  if (error) {
+    console.error('list-patients:', error.code, error.message);
+    return json({ error: 'Falha ao listar' }, 500);
+  }
 
   const patients = (data ?? []).map((p: any) => ({
     name: p.full_name,

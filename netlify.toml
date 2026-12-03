@@ -1,2 +1,2 @@
 [build]
-  environment = { SECRETS_SCAN_ENABLED = "false" }
+  environment = { SECRETS_SCAN_ENABLED = "false", NODE_VERSION = "22" }
