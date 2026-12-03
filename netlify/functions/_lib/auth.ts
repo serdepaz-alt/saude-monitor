@@ -6,10 +6,18 @@ export const json = (body: unknown, status = 200) =>
 
 export async function requireStaff(req: Request) {
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-  if (!token) return null;
-  const { data } = await db.auth.getUser(token);
-  if (!data.user) return null;
-  const { data: staff } = await db.from('staff').select('role').eq('user_id', data.user.id).maybeSingle();
+  if (!token) {
+    console.warn('auth: requisição sem token');
+    return null;
+  }
+  const { data, error: userError } = await db.auth.getUser(token);
+  if (!data.user) {
+    console.warn('auth: token recusado:', userError?.status, userError?.message);
+    return null;
+  }
+  const { data: staff, error: staffError } = await db.from('staff').select('role').eq('user_id', data.user.id).maybeSingle();
+  if (staffError) console.warn('auth: erro ao consultar staff:', staffError.code, staffError.message);
+  else if (!staff) console.warn('auth: usuário fora de public.staff:', data.user.id);
   return staff ? { id: data.user.id, role: staff.role as string } : null;
 }
 
